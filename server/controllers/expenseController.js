@@ -5,11 +5,13 @@ import {
   escapeRegex,
   isValidId,
   parseBoundedInt,
+  parseNonNegativeNumber,
   parsePositiveNumber,
   parseValidDate,
   sanitizeString,
 } from '../middleware/validate.js';
 import { parseExpenseCsvBuffer } from '../services/csvService.js';
+import { predictExpenseCategory } from '../services/categorizerService.js';
 
 const ALLOWED_SORT_FIELDS = new Set(['date', 'amount', 'category', 'paymentMethod', 'createdAt']);
 
@@ -73,11 +75,28 @@ export async function getExpenses(req, res) {
 
 export async function createExpense(req, res) {
   try {
-    const { amount: rawAmount, category, date: rawDate, paymentMethod, description, tags } = req.body || {};
+    const {
+      amount: rawAmount,
+      category: rawCategory,
+      date: rawDate,
+      paymentMethod,
+      description,
+      merchant,
+      taxAmount,
+      accountId,
+      receiptNote,
+      isSubscription,
+      tags,
+    } = req.body || {};
 
     const amount = parsePositiveNumber(rawAmount);
     if (!amount) {
       return res.status(400).json({ message: 'Amount must be a valid positive number' });
+    }
+    let category = rawCategory;
+    if (!category || category === 'Auto') {
+      const predicted = await predictExpenseCategory(req.userId, description, merchant);
+      category = predicted.category;
     }
     if (!EXPENSE_CATEGORIES.includes(category)) {
       return res.status(400).json({ message: 'Please select a valid category' });
@@ -100,6 +119,11 @@ export async function createExpense(req, res) {
       category,
       date,
       paymentMethod,
+      merchant: sanitizeString(merchant, 120),
+      taxAmount: parseNonNegativeNumber(taxAmount ?? 0) ?? 0,
+      accountId: sanitizeString(accountId, 40),
+      receiptNote: sanitizeString(receiptNote, 1000),
+      isSubscription: Boolean(isSubscription),
       description: sanitizeString(description, 500),
       tags: cleanTags,
     });
@@ -143,6 +167,16 @@ export async function updateExpense(req, res) {
     }
     if (description !== undefined) {
       updates.description = sanitizeString(description, 500);
+    }
+    if (req.body?.merchant !== undefined) {
+      updates.merchant = sanitizeString(req.body.merchant, 120);
+    }
+    if (req.body?.taxAmount !== undefined) {
+      const t = parseNonNegativeNumber(req.body.taxAmount);
+      if (t !== null) updates.taxAmount = t;
+    }
+    if (typeof req.body?.isSubscription === 'boolean') {
+      updates.isSubscription = req.body.isSubscription;
     }
     if (Array.isArray(tags)) {
       updates.tags = tags.map((t) => sanitizeString(t, 30)).filter(Boolean).slice(0, 5);

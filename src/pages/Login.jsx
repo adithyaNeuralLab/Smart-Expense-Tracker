@@ -1,6 +1,6 @@
 import { useState, useId } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Wallet, Mail, Lock, AlertCircle, ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Wallet, Mail, Lock, AlertCircle, ArrowRight, Eye, EyeOff, Sparkles, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from '../components/ui/ThemeToggle';
 
@@ -9,9 +9,12 @@ export default function Login() {
   const navigate = useNavigate();
   const emailId = useId();
   const passwordId = useId();
+  const totpId = useId();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [totpCode, setTotpCode] = useState('');
+  const [needs2FA, setNeeds2FA] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -21,7 +24,11 @@ export default function Login() {
     setError('');
     setLoading(true);
     try {
-      await login(email, password);
+      const res = await login(email, password, totpCode);
+      if (res?.requires2FA) {
+        setNeeds2FA(true);
+        return;
+      }
       navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check your connection.');
@@ -33,6 +40,8 @@ export default function Login() {
   function fillDemoCredentials() {
     setEmail('demo@expense.com');
     setPassword('password123');
+    setNeeds2FA(false);
+    setTotpCode('');
     setError('');
   }
 
@@ -111,12 +120,36 @@ export default function Login() {
               </div>
             </div>
 
+            {needs2FA && (
+              <div>
+                <label htmlFor={totpId} className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">
+                  2FA Authenticator Code (6 digits)
+                </label>
+                <div className="relative">
+                  <ShieldCheck className="w-4 h-4 text-emerald-500 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  <input
+                    id={totpId}
+                    type="text"
+                    inputMode="numeric"
+                    autocomplete="one-time-code"
+                    maxLength={6}
+                    required
+                    autoFocus
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    className="w-full pl-10 pr-3 py-2.5 border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800 rounded-lg text-sm tracking-widest"
+                    placeholder="123456"
+                  />
+                </div>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={loading}
               className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-lg transition-colors disabled:opacity-60 text-sm"
             >
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? 'Signing in...' : needs2FA ? 'Verify & Sign In' : 'Sign In'}
               {!loading && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
             </button>
           </form>

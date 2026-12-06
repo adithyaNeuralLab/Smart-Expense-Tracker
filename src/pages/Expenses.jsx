@@ -1,12 +1,15 @@
 import { useEffect, useState, useMemo } from 'react';
-import { Plus, Upload, Download, Trash2, AlertCircle } from 'lucide-react';
+import { Plus, Upload, Download, Trash2, AlertCircle, ScanLine, FileSpreadsheet } from 'lucide-react';
 import { expenseService } from '../services/services';
 import { formatCurrency, formatDate } from '../utils/constants';
 import { downloadCsvFile } from '../utils/csv';
+import { enqueueOfflineOperation } from '../utils/offlineQueue';
 import ExpenseFilters from '../components/expenses/ExpenseFilters';
 import ExpenseTable from '../components/expenses/ExpenseTable';
 import ExpenseFormModal from '../components/expenses/ExpenseFormModal';
 import ExpenseImportModal from '../components/expenses/ExpenseImportModal';
+import ReceiptScannerModal from '../components/expenses/ReceiptScannerModal';
+import StatementImportModal from '../components/expenses/StatementImportModal';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import Toast from '../components/ui/Toast';
 import { useToast } from '../hooks/useToast';
@@ -16,6 +19,9 @@ const createEmptyForm = () => ({
   category: 'Food',
   date: new Date().toISOString().slice(0, 10),
   paymentMethod: 'UPI',
+  merchant: '',
+  taxAmount: '',
+  isSubscription: false,
   description: '',
 });
 
@@ -24,6 +30,8 @@ export default function Expenses() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [statementOpen, setStatementOpen] = useState(false);
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState(createEmptyForm);
   const [submitting, setSubmitting] = useState(false);
@@ -79,10 +87,44 @@ export default function Expenses() {
       category: expense.category,
       date: new Date(expense.date).toISOString().slice(0, 10),
       paymentMethod: expense.paymentMethod,
+      merchant: expense.merchant || '',
+      taxAmount: expense.taxAmount ? String(expense.taxAmount) : '',
+      isSubscription: Boolean(expense.isSubscription),
       description: expense.description || '',
     });
     setEditId(expense._id);
     setModalOpen(true);
+  }
+
+  async function saveExpensePayload(payload) {
+    if (!navigator.onLine && !editId) {
+      enqueueOfflineOperation('expense', 'create', payload);
+      show('Offline: Expense queued and will auto-sync when connected', 'info');
+      setModalOpen(false);
+      setScannerOpen(false);
+      return;
+    }
+
+    try {
+      if (editId) {
+        await expenseService.update(editId, payload);
+        show('Expense updated successfully');
+      } else {
+        await expenseService.create(payload);
+        show('Expense added successfully');
+      }
+      setModalOpen(false);
+      setScannerOpen(false);
+      loadExpenses();
+    } catch (err) {
+      if (!err.response && !editId) {
+        enqueueOfflineOperation('expense', 'create', payload);
+        show('Server unreachable: Expense saved offline for sync', 'info');
+        setModalOpen(false);
+        return;
+      }
+      show(err.response?.data?.message || 'Failed to save expense', 'error');
+    }
   }
 
   async function handleSubmit(e) {
@@ -93,24 +135,16 @@ export default function Expenses() {
     }
     setSubmitting(true);
     try {
-      const payload = {
+      await saveExpensePayload({
         amount: Number(form.amount),
         category: form.category,
         date: form.date,
         paymentMethod: form.paymentMethod,
+        merchant: form.merchant,
+        taxAmount: Number(form.taxAmount) || 0,
+        isSubscription: Boolean(form.isSubscription),
         description: form.description,
-      };
-      if (editId) {
-        await expenseService.update(editId, payload);
-        show('Expense updated successfully');
-      } else {
-        await expenseService.create(payload);
-        show('Expense added successfully');
-      }
-      setModalOpen(false);
-      loadExpenses();
-    } catch (err) {
-      show(err.response?.data?.message || 'Failed to save expense', 'error');
+      });
     } finally {
       setSubmitting(false);
     }
@@ -152,8 +186,16 @@ export default function Expenses() {
   function handleExportCsv() {
     downloadCsvFile(
       `expenses-${new Date().toISOString().slice(0, 10)}.csv`,
-      ['Date', 'Category', 'Description', 'Payment Method', 'Amount'],
-      expenses.map((e) => [formatDate(e.date), e.category, e.description || '', e.paymentMethod, String(e.amount)])
+      ['Date', 'Category', 'Merchant', 'Description', 'Payment Method', 'Tax', 'Amount'],
+      expenses.map((e) => [
+        formatDate(e.date),
+        e.category,
+        e.merchant || '',
+        e.description || '',
+        e.paymentMethod,
+        String(e.taxAmount || 0),
+        String(e.amount),
+      ])
     );
   }
 
@@ -192,7 +234,7 @@ export default function Expenses() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <Toast toast={toast} onDismiss={dismiss} />
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Expenses</h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
@@ -212,17 +254,33 @@ export default function Expenses() {
           )}
           <button
             type="button"
+            onClick={() => setScannerOpen(true)}
+            className="inline-flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium px-3 py-2 rounded-lg"
+          >
+            <ScanLine className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+            Scan Receipt
+          </button>
+          <button
+            type="button"
+            onClick={() => setStatementOpen(true)}
+            className="inline-flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium px-3 py-2 rounded-lg"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-blue-600" aria-hidden="true" />
+            Bank Statement
+          </button>
+          <button
+            type="button"
             onClick={() => setImportOpen(true)}
-            className="inline-flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium px-3.5 py-2 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium px-3 py-2 rounded-lg"
           >
             <Upload className="w-4 h-4" aria-hidden="true" />
-            Import CSV
+            CSV
           </button>
           {expenses.length > 0 && (
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium px-3.5 py-2 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium px-3 py-2 rounded-lg"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               Export
@@ -285,6 +343,22 @@ export default function Expenses() {
       />
 
       <ExpenseImportModal open={importOpen} onClose={() => setImportOpen(false)} onImport={handleImport} />
+
+      <ReceiptScannerModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onSaveExpense={saveExpensePayload}
+      />
+
+      <StatementImportModal
+        open={statementOpen}
+        onClose={() => setStatementOpen(false)}
+        onImported={(res) => {
+          setStatementOpen(false);
+          show(`Imported ${res.importedExpenses} expense(s) and ${res.importedIncomes} income(s)`);
+          loadExpenses();
+        }}
+      />
 
       <ConfirmDialog
         open={!!deleteId}

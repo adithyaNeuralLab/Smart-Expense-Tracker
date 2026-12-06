@@ -13,6 +13,14 @@ export const THEMES = ['system', 'light', 'dark'];
 
 export const RECURRING_FREQUENCIES = ['daily', 'weekly', 'monthly', 'yearly'];
 
+export const ACCOUNT_TYPES = ['Cash', 'Bank', 'Savings', 'Credit Card', 'Digital Wallet'];
+
+export const DEBT_TYPES = ['Home Loan', 'Car Loan', 'Personal Loan', 'Education Loan', 'Credit Card', 'Other'];
+
+export const INVESTMENT_TYPES = ['Stocks', 'Mutual Funds', 'Fixed Deposit', 'Gold', 'Bonds', 'Other'];
+
+export const NET_WORTH_CATEGORIES = ['Bank', 'Savings', 'Investments', 'Property', 'Cash', 'Loan', 'Credit Card', 'Other'];
+
 export function isValidId(id) {
   return typeof id === 'string' && /^[a-fA-F0-9]{24}$/.test(id);
 }

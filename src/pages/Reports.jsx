@@ -3,6 +3,7 @@ import { AlertCircle, BarChart3 } from 'lucide-react';
 import { analyticsService, expenseService, incomeService } from '../services/services';
 import { formatCurrency, formatDate, monthName, currentYear } from '../utils/constants';
 import { downloadCsvFile } from '../utils/csv';
+import { downloadExcelReport, downloadPdfReport } from '../utils/exportFormats';
 import ReportFilterBar from '../components/reports/ReportFilterBar';
 import ReportSummaryCard from '../components/reports/ReportSummaryCard';
 import ReportTransactionsTable from '../components/reports/ReportTransactionsTable';
@@ -66,6 +67,7 @@ export default function Reports() {
 
       const totalIncome = incomes.reduce((s, i) => s + i.amount, 0);
       const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
+      const totalTax = expenses.reduce((s, e) => s + (Number(e.taxAmount) || 0), 0);
       const savings = totalIncome - totalExpenses;
       const highestExpense = categories[0] || null;
       const avgDaily =
@@ -77,6 +79,7 @@ export default function Reports() {
         label: range.label,
         totalIncome,
         totalExpenses,
+        totalTax,
         savings,
         savingsRate: totalIncome > 0 ? (savings / totalIncome) * 100 : 0,
         categories,
@@ -113,12 +116,22 @@ export default function Reports() {
     );
   }
 
+  function handleDownloadExcel() {
+    if (!data) return;
+    downloadExcelReport(`expense-report-${data.label.replace(/\s+/g, '-')}.xls`, data);
+  }
+
+  function handleDownloadPdf() {
+    if (!data) return;
+    downloadPdfReport(`expense-report-${data.label.replace(/\s+/g, '-')}.pdf`, data, formatCurrency);
+  }
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Reports</h1>
         <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-          Generate, print, and download formula-safe financial reports
+          Generate cash-flow, tax summaries, and downloadable CSV, Excel, and PDF reports
         </p>
       </div>
 
@@ -143,10 +156,16 @@ export default function Reports() {
         <div className="text-center py-10 text-slate-400 text-sm">Generating report...</div>
       ) : data ? (
         <>
-          <ReportSummaryCard data={data} onDownloadCsv={handleDownloadCsv} onPrint={() => window.print()} />
+          <ReportSummaryCard
+            data={data}
+            onDownloadCsv={handleDownloadCsv}
+            onDownloadExcel={handleDownloadExcel}
+            onDownloadPdf={handleDownloadPdf}
+            onPrint={() => window.print()}
+          />
 
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-            <h3 className="font-semibold text-slate-800 dark:text-slate-100 mb-4">Category-wise Expenses</h3>
+            <h3 className="font-semibold text-slate-800 dark:text-slate-100 mb-4">Category-wise Expenses & Tax Summary</h3>
             <CategoryBreakdownList categories={data.categories} totalSpend={data.totalExpenses} />
             {data.highestExpense && (
               <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/40 rounded-lg mt-4">

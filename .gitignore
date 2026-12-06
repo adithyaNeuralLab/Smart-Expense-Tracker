@@ -24,7 +24,6 @@ dist-ssr
 server/data/
 !server/data/.gitkeep
 installer/win-unpacked/
-installer/*.exe
 installer/*.blockmap
 installer/*.yml
 installer/builder-debug.yml

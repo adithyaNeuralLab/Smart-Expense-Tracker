@@ -7,6 +7,14 @@ export const PAYMENT_METHODS = ['Cash', 'UPI', 'Credit Card', 'Debit Card', 'Ban
 
 export const INCOME_SOURCES = ['Salary', 'Part-time', 'Freelance', 'Scholarship', 'Business', 'Other'];
 
+export const ACCOUNT_TYPES = ['Cash', 'Bank', 'Savings', 'Credit Card', 'Digital Wallet'];
+
+export const DEBT_TYPES = ['Home Loan', 'Car Loan', 'Personal Loan', 'Education Loan', 'Credit Card', 'Other'];
+
+export const INVESTMENT_TYPES = ['Stocks', 'Mutual Funds', 'Fixed Deposit', 'Gold', 'Bonds', 'Other'];
+
+export const NET_WORTH_CATEGORIES = ['Bank', 'Savings', 'Investments', 'Property', 'Cash', 'Loan', 'Credit Card', 'Other'];
+
 export const CURRENCIES = [
   { code: 'INR', symbol: '₹', locale: 'en-IN', label: 'INR (₹)' },
   { code: 'USD', symbol: '$', locale: 'en-US', label: 'USD ($)' },

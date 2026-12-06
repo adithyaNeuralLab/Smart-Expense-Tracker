@@ -1,11 +1,20 @@
 import api from './api';
 
+export { aiService } from './aiService';
+export { wealthService, collabService } from './wealthService';
+
 export const authService = {
   profile: () => api.get('/auth/profile').then((r) => r.data),
   updateProfile: (data) => api.put('/auth/profile', data).then((r) => r.data),
   changePassword: (data) => api.put('/auth/password', data).then((r) => r.data),
+  setup2FA: () => api.post('/auth/2fa/setup').then((r) => r.data),
+  enable2FA: (code) => api.post('/auth/2fa/enable', { code }).then((r) => r.data),
+  disable2FA: () => api.post('/auth/2fa/disable').then((r) => r.data),
+  sessions: () => api.get('/auth/sessions').then((r) => r.data),
+  revokeSession: (id) => api.delete(`/auth/sessions/${id}`).then((r) => r.data),
   exportJson: () => api.get('/auth/export-json').then((r) => r.data),
   loadDemoData: () => api.post('/auth/load-demo').then((r) => r.data),
+  deleteAccount: () => api.delete('/auth/account').then((r) => r.data),
   health: () => api.get('/health').then((r) => r.data),
 };
 

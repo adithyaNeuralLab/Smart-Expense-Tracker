@@ -17,6 +17,9 @@ import budgetRoutes from './routes/budgets.js';
 import analyticsRoutes from './routes/analytics.js';
 import recurringRoutes from './routes/recurring.js';
 import goalRoutes from './routes/goals.js';
+import aiRoutes from './routes/ai.js';
+import wealthRoutes from './routes/wealth.js';
+import collabRoutes from './routes/collab.js';
 
 export function createApp({ serveStatic = false, staticDir = path.join(env.projectRoot, 'dist') } = {}) {
   const app = express();
@@ -32,7 +35,7 @@ export function createApp({ serveStatic = false, staticDir = path.join(env.proje
       status: 'ok',
       message: 'Expense Tracker API running',
       storageMode: getStorageMode(),
-      version: '2.0.0',
+      version: '3.0.0',
     });
   });
 
@@ -44,6 +47,9 @@ export function createApp({ serveStatic = false, staticDir = path.join(env.proje
   app.use('/api/analytics', analyticsRoutes);
   app.use('/api/recurring', recurringRoutes);
   app.use('/api/goals', goalRoutes);
+  app.use('/api/ai', aiRoutes);
+  app.use('/api/wealth', wealthRoutes);
+  app.use('/api/collab', collabRoutes);
 
   if (serveStatic && fs.existsSync(staticDir)) {
     app.use(express.static(staticDir));

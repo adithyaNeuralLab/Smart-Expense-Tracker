@@ -9,8 +9,10 @@ const IncomeSchema = new mongoose.Schema({
     enum: ['Salary', 'Part-time', 'Freelance', 'Scholarship', 'Business', 'Other'],
   },
   date: { type: Date, required: true, index: true },
+  accountId: { type: String, default: '' },
   description: { type: String, default: '', trim: true, maxlength: 500 },
   recurringId: { type: mongoose.Schema.Types.ObjectId, ref: 'RecurringTransaction', default: null },
+  clientUpdatedAt: { type: Date, default: Date.now },
   createdAt: { type: Date, default: Date.now },
 });
 

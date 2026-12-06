@@ -55,8 +55,11 @@ export function AuthProvider({ children }) {
     return res.data;
   }
 
-  async function login(email, password) {
-    const res = await api.post('/auth/login', { email, password });
+  async function login(email, password, totpCode = '') {
+    const res = await api.post('/auth/login', { email, password, totpCode });
+    if (res.data?.requires2FA) {
+      return res.data;
+    }
     localStorage.setItem('token', res.data.token);
     localStorage.setItem('user', JSON.stringify(res.data.user));
     setUser(res.data.user);

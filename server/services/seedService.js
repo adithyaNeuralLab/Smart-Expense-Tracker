@@ -9,6 +9,11 @@ export async function seedDataForUser(userId, { resetExisting = true } = {}) {
       repos.budgets.deleteMany({ userId }),
       repos.recurring.deleteMany({ userId }),
       repos.goals.deleteMany({ userId }),
+      repos.accounts.deleteMany({ userId }),
+      repos.debts.deleteMany({ userId }),
+      repos.netWorth.deleteMany({ userId }),
+      repos.investments.deleteMany({ userId }),
+      repos.sharedGroups.deleteMany({ userId }),
     ]);
   }
 
@@ -115,12 +120,56 @@ export async function seedDataForUser(userId, { resetExisting = true } = {}) {
     },
   ];
 
+  const accounts = [
+    { name: 'Primary Salary Bank', type: 'Bank', balance: 68500, institution: 'HDFC Bank', lastFour: '4421' },
+    { name: 'Emergency Savings Vault', type: 'Savings', balance: 95000, institution: 'SBI', lastFour: '8890' },
+    { name: 'UPI & Cash Wallet', type: 'Digital Wallet', balance: 6400, institution: 'UPI Lite', lastFour: '' },
+    { name: 'Rewards Credit Card', type: 'Credit Card', balance: -7200, institution: 'ICICI Bank', lastFour: '3104' },
+  ];
+
+  const debts = [
+    { name: 'Education Loan', type: 'Education Loan', principal: 250000, remainingBalance: 145000, interestRate: 8.5, emiAmount: 6500, minimumPayment: 6500, dueDay: 5 },
+    { name: 'Rewards Card Balance', type: 'Credit Card', principal: 12000, remainingBalance: 7200, interestRate: 18, emiAmount: 2500, minimumPayment: 1200, dueDay: 15 },
+  ];
+
+  const netWorthItems = [
+    { name: 'Gold Jewelry / Coins', kind: 'asset', category: 'Other', value: 45000, notes: 'Physical reserve' },
+    { name: 'Security Deposit', kind: 'asset', category: 'Savings', value: 30000, notes: 'Apartment refundable deposit' },
+  ];
+
+  const investments = [
+    { name: 'Nifty 50 Index Fund', assetType: 'Mutual Funds', investedAmount: 60000, currentValue: 71400, units: 320, notes: 'Monthly SIP' },
+    { name: 'Bluechip Equity Basket', assetType: 'Stocks', investedAmount: 40000, currentValue: 46200, units: 28, notes: 'Long-term growth' },
+    { name: '1-Year Fixed Deposit', assetType: 'Fixed Deposit', investedAmount: 50000, currentValue: 53600, units: 1, notes: '7.2% p.a.' },
+  ];
+
+  const sharedGroups = [
+    {
+      name: 'Apartment Flatmates',
+      sharedBudget: 18000,
+      members: [
+        { name: 'Demo User', email: 'demo@expense.com', role: 'owner' },
+        { name: 'Rohan', email: 'rohan@example.com', role: 'editor' },
+        { name: 'Priya', email: 'priya@example.com', role: 'member' },
+      ],
+      expenses: [
+        { _id: 'sh-1', description: 'Shared Fiber & Electricity', amount: 3600, paidBy: 'Demo User', splitAmong: ['Demo User', 'Rohan', 'Priya'], date: new Date(y, m, 6), settled: false },
+        { _id: 'sh-2', description: 'Weekend Household Groceries', amount: 2400, paidBy: 'Rohan', splitAmong: ['Demo User', 'Rohan', 'Priya'], date: new Date(y, m, 9), settled: false },
+      ],
+    },
+  ];
+
   await Promise.all([
     repos.income.insertMany(incomes.map((i) => ({ ...i, userId }))),
     repos.expenses.insertMany(expenses.map((e) => ({ ...e, userId }))),
     repos.budgets.insertMany(budgets.map((b) => ({ ...b, userId }))),
     repos.recurring.insertMany(recurring.map((r) => ({ ...r, userId }))),
     repos.goals.insertMany(goals.map((g) => ({ ...g, userId }))),
+    repos.accounts.insertMany(accounts.map((a) => ({ ...a, userId }))),
+    repos.debts.insertMany(debts.map((d) => ({ ...d, userId }))),
+    repos.netWorth.insertMany(netWorthItems.map((n) => ({ ...n, userId }))),
+    repos.investments.insertMany(investments.map((inv) => ({ ...inv, userId }))),
+    repos.sharedGroups.insertMany(sharedGroups.map((sg) => ({ ...sg, userId }))),
   ]);
 }
 

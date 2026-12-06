@@ -1,8 +1,8 @@
 {
   "name": "smart-expense-tracker",
   "private": true,
-  "version": "2.0.0",
-  "description": "Smart Expense Tracking and Financial Analysis System",
+  "version": "3.0.0",
+  "description": "AI-Powered Smart Expense Tracking & Personal Finance Management System",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
@@ -21,6 +21,10 @@
   "build": {
     "appId": "com.adithyaneurallab.smartexpensetracker",
     "productName": "Smart Expense Tracker",
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US"
+    ],
     "directories": {
       "output": "installer"
     },
@@ -30,7 +34,8 @@
       "server/**/*",
       "!server/data/**",
       "!server/tests/**",
-      "!server/.env"
+      "!server/.env",
+      "!node_modules/**"
     ],
     "win": {
       "icon": "build/icon.ico",
@@ -46,16 +51,17 @@
       "createStartMenuShortcut": true
     }
   },
-  "dependencies": {
+  "dependencies": {},
+  "devDependencies": {
     "axios": "^1.20.0",
     "date-fns": "^4.4.0",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.446.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.4",
-    "recharts": "^3.10.1"
-  },
-  "devDependencies": {
+    "recharts": "^3.10.1",
+    "tesseract.js": "^7.0.0",
     "@eslint/js": "^9.9.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

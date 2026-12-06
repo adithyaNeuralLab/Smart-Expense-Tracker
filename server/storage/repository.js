@@ -6,6 +6,15 @@ import Income from '../models/Income.js';
 import Budget from '../models/Budget.js';
 import RecurringTransaction from '../models/RecurringTransaction.js';
 import SavingsGoal from '../models/SavingsGoal.js';
+import Account from '../models/Account.js';
+import Debt from '../models/Debt.js';
+import NetWorthItem from '../models/NetWorthItem.js';
+import Investment from '../models/Investment.js';
+import SharedGroup from '../models/SharedGroup.js';
+import Notification from '../models/Notification.js';
+import SessionLog from '../models/SessionLog.js';
+import BackupSnapshot from '../models/BackupSnapshot.js';
+import GamificationProfile from '../models/GamificationProfile.js';
 
 function toPlain(doc) {
   if (!doc) return null;
@@ -103,4 +112,13 @@ export const repos = {
   budgets: createRepository(Budget, 'budgets'),
   recurring: createRepository(RecurringTransaction, 'recurring'),
   goals: createRepository(SavingsGoal, 'goals'),
+  accounts: createRepository(Account, 'accounts'),
+  debts: createRepository(Debt, 'debts'),
+  netWorth: createRepository(NetWorthItem, 'networth'),
+  investments: createRepository(Investment, 'investments'),
+  sharedGroups: createRepository(SharedGroup, 'sharedgroups'),
+  notifications: createRepository(Notification, 'notifications'),
+  sessions: createRepository(SessionLog, 'sessions'),
+  backups: createRepository(BackupSnapshot, 'backups'),
+  gamification: createRepository(GamificationProfile, 'gamification'),
 };
