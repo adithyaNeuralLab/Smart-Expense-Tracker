@@ -3,9 +3,13 @@ import path from 'node:path';
 import { env } from './config/env.js';
 import { connectDB } from './config/db.js';
 import { createApp } from './app.js';
+import { ensureDemoUserIfNoUsers } from './services/seedService.js';
 
 export async function startServer({ port = env.port, host = env.host, serveStatic } = {}) {
   await connectDB();
+  if (env.nodeEnv !== 'test') {
+    await ensureDemoUserIfNoUsers();
+  }
   const distPath = path.join(env.projectRoot, 'dist');
   const shouldServeStatic = serveStatic ?? (env.nodeEnv === 'production' && fs.existsSync(distPath));
 

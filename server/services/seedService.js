@@ -140,3 +140,11 @@ export async function ensureDemoUserAndSeed() {
   await seedDataForUser(String(user._id), { resetExisting: true });
   return user;
 }
+
+export async function ensureDemoUserIfNoUsers() {
+  const existingUsers = await repos.users.find({}, { limit: 1 });
+  if (existingUsers.length === 0) {
+    await ensureDemoUserAndSeed();
+    console.log('Initialized default demo account: demo@expense.com / password123');
+  }
+}
