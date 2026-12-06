@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local persistent data
+data/
+!data/.gitkeep
+
+# Build files
+dist/
